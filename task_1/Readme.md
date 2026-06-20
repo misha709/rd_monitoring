@@ -28,14 +28,14 @@ This implementation uses an Ubuntu VM as the monitoring host, provisioned with T
 
 ## Repository Structure
 
-- [task_1/prometheus.yml](task_1/prometheus.yml) contains the Prometheus scrape configuration.
-- [task_1/services/prometheus.service](task_1/services/prometheus.service) contains the Prometheus systemd unit.
-- [task_1/services/node_exporter.service](task_1/services/node_exporter.service) contains the Node Exporter systemd unit.
-- [task_1/services/mysqld_exporter.service](task_1/services/mysqld_exporter.service) contains the MySQL Exporter systemd unit.
+- [prometheus.yml](./prometheus.yml) contains the Prometheus scrape configuration.
+- [prometheus.service](./services/prometheus.service) contains the Prometheus systemd unit.
+- [node_exporter.service](./services/node_exporter.service) contains the Node Exporter systemd unit.
+- [mysqld_exporter.service](./services/mysqld_exporter.service) contains the MySQL Exporter systemd unit.
 
 ## VM Provisioning (Terraform)
 
-See [task_1/Terraform.md](task_1/Terraform.md) for full VM provisioning instructions.
+See [task_1/Terraform.md](./Terraform.md) for full VM provisioning instructions.
 
 ## Step 1 - Install Prometheus
 
