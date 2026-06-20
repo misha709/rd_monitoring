@@ -1,0 +1,12 @@
+# Copy this file to terraform.tfvars and set your values before running terraform apply.
+# cp terraform.tfvars.template terraform.tfvars
+
+subscription_id     = "00000000-0000-0000-0000-000000000000"
+project_name        = "rd-monitoring-vm"
+location            = "westeurope"
+vm_size             = "Standard_B1s"
+admin_username      = "azureuser"
+ssh_public_key_path = "~/.ssh/id_rsa.pub"
+
+# Restrict SSH access to your public IP in CIDR format, for example 1.2.3.4/32.
+allowed_ssh_ip = "1.2.3.4/32"

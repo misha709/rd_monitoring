@@ -2,7 +2,7 @@
 
 [Task Description](./Task.md)
 
-This implementation uses an Ubuntu VM as the monitoring host.
+This implementation uses an Ubuntu VM as the monitoring host, provisioned with Terraform from the shared folder.
 
 ## Answers:
 
@@ -32,6 +32,10 @@ This implementation uses an Ubuntu VM as the monitoring host.
 - [task_1/services/prometheus.service](task_1/services/prometheus.service) contains the Prometheus systemd unit.
 - [task_1/services/node_exporter.service](task_1/services/node_exporter.service) contains the Node Exporter systemd unit.
 - [task_1/services/mysqld_exporter.service](task_1/services/mysqld_exporter.service) contains the MySQL Exporter systemd unit.
+
+## VM Provisioning (Terraform)
+
+See [task_1/Terraform.md](task_1/Terraform.md) for full VM provisioning instructions.
 
 ## Step 1 - Install Prometheus
 
