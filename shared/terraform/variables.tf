@@ -31,3 +31,8 @@ variable "allowed_ssh_ip" {
   type        = string
   description = "Your public IP in CIDR format, for example 1.2.3.4/32"
 }
+
+variable "allowed_ports_ip" {
+  type        = string
+  description = "IP in CIDR format allowed to access Grafana, Prometheus, and Exporters, for example 1.2.3.4/32"
+}

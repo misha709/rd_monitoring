@@ -51,7 +51,7 @@ resource "azurerm_network_security_group" "main" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "3000"
-    source_address_prefix      = "*"
+    source_address_prefix      = var.allowed_ports_ip
     destination_address_prefix = "*"
   }
 
@@ -63,7 +63,7 @@ resource "azurerm_network_security_group" "main" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "9090"
-    source_address_prefix      = "*"
+    source_address_prefix      = var.allowed_ports_ip
     destination_address_prefix = "*"
   }
 
@@ -75,7 +75,7 @@ resource "azurerm_network_security_group" "main" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "9000-9100"
-    source_address_prefix      = "*"
+    source_address_prefix      = var.allowed_ports_ip
     destination_address_prefix = "*"
   }
 }
