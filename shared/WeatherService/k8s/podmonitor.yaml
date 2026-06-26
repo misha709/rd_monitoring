@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: weather-service-monitor
+  labels:
+    prometheus: main
+spec:
+  selector:
+    matchLabels:
+      app: weather-service
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
