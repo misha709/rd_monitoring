@@ -1,12 +1,11 @@
 using Prometheus;
 using Serilog;
+using WeatherService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-// Loki logging
+
 builder.Host.UseSerilog((context, services, configuration) =>
 {
     configuration
@@ -16,21 +15,10 @@ builder.Host.UseSerilog((context, services, configuration) =>
         .WriteTo.Console();
 });
 
-
-// Prometheus metrics
-// Push metrics to PushGateway (if you want to use MetricPusher)
-// var pusher = new MetricPusher(new MetricPusherOptions
-// {
-//     Endpoint = "http://your-pushgateway:9091/metrics",
-//     Job = "demoapp",
-//     Instance = Environment.MachineName,
-//     IntervalMilliseconds = 1000
-// });
-// pusher.Start();
+builder.Services.AddSingleton<WetherMetrics>();
 builder.Services.AddControllers();
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -39,7 +27,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseRouting();
-app.UseHttpMetrics(); // Prometheus middleware
+app.UseHttpMetrics();
 app.UseAuthorization();
 
 app.MapControllers();
