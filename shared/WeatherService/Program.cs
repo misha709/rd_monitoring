@@ -22,8 +22,6 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddControllers();
 var app = builder.Build();
 
-app.UseExceptionHandler();
-
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -33,6 +31,8 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 app.UseHttpMetrics();
+app.UseExceptionHandler();
+
 app.UseAuthorization();
 
 app.MapControllers();

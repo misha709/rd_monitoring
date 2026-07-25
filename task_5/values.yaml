@@ -319,7 +319,8 @@ defaultRules:
     # fsSelector: 'fstype=~"ext[234]|btrfs|xfs|zfs"'
 
   ## Disabled PrometheusRule alerts
-  disabled: {}
+  disabled:
+    NodeClockNotSynchronising: true
   # KubeAPIDown: true
   # NodeRAIDDegraded: true
 
@@ -335,7 +336,43 @@ defaultRules:
 
 ## Provide custom recording or alerting rules to be deployed into the cluster.
 ##
-additionalPrometheusRulesMap: {}
+additionalPrometheusRulesMap: 
+  custom-weather-alerts:
+      groups:
+        - name: weather-custom-alerts
+          rules:
+            - alert: NodeCpuUsageHigh
+              expr: (100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100)) > 80
+              for: 2m
+              labels:
+                severity: warning
+                task: task-5
+                signal: cpu
+              annotations:
+                summary: "Node CPU usage is above 80%"
+                description: "Node {{ $labels.instance }} CPU has been above 80% for 2 minutes."
+
+            - alert: NodeDiskSaturationHigh
+              expr: (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"})) * 100 > 80
+              for: 5m
+              labels:
+                severity: warning
+                task: task-5
+                signal: use
+              annotations:
+                summary: "Disk saturation is above 80%"
+                description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is more than 80% full."
+
+            - alert: WeatherServiceHttp5xxRate
+              expr: sum(increase(http_requests_received_total{job=~".*weather.*",code=~"5.."}[5m])) > 5
+              for: 2m
+              labels:
+                severity: critical
+                task: task-5
+                signal: red
+              annotations:
+                summary: "Weather service returns many 5xx responses"
+                description: "More than 5 HTTP 5xx responses were returned in the last 5 minutes."
 #  rule-name:
 #    groups:
 #    - name: my_group
@@ -581,14 +618,31 @@ alertmanager:
       group_wait: 30s
       group_interval: 5m
       repeat_interval: 12h
-      receiver: 'null'
+      receiver: 'slack-default'
       routes:
       - receiver: 'null'
         matchers:
           - alertname = "Watchdog"
+      - receiver: 'slack-critical'
+        matchers:
+          - severity = "critical"
     receivers:
     - name: 'null'
-    templates:
+    - name: 'slack-default'
+      slack_configs:
+        - api_url_file: /etc/alertmanager/secrets/alertmanager-slack/webhook-url
+          channel: '#monitoring-alerts'
+          send_resolved: true
+          title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
+          text: '{{ range .Alerts }}{{ .Annotations.summary }}\\n{{ .Annotations.description }}{{ end }}'
+    - name: 'slack-critical'
+      slack_configs:
+        - api_url_file: /etc/alertmanager/secrets/alertmanager-slack/webhook-url
+          channel: '#monitoring-critical'
+          send_resolved: true
+          title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
+          text: '{{ range .Alerts }}{{ .Annotations.summary }}\\n{{ .Annotations.description }}{{ end }}'
+  templates:
     - '/etc/alertmanager/config/*.tmpl'
 
   ## Alertmanager configuration directives (as string type, preferred over the config hash map)
@@ -1030,7 +1084,8 @@ alertmanager:
     ## Secrets is a list of Secrets in the same namespace as the Alertmanager object, which shall be mounted into the
     ## Alertmanager Pods. The Secrets are mounted into /etc/alertmanager/secrets/.
     ##
-    secrets: []
+    secrets:
+      - alertmanager-slack
 
     ## If false then the user will opt out of automounting API credentials.
     ##
@@ -4712,12 +4767,22 @@ prometheus:
         kubernetes_sd_configs:
           - role: pod
         relabel_configs:
+          - source_labels: [__meta_kubernetes_namespace]
+            action: keep
+            regex: default
           - source_labels: [__meta_kubernetes_pod_label_app]
             action: keep
             regex: weather-service
           - source_labels: [__meta_kubernetes_pod_container_port_name]
             action: keep
             regex: http
+          - source_labels: [__meta_kubernetes_pod_ip]
+            action: replace
+            regex: (.+)
+            replacement: $1:8080
+            target_label: __address__
+          - target_label: __metrics_path__
+            replacement: /metrics
           - action: replace
             source_labels: [__address__]
             regex: (.*)
