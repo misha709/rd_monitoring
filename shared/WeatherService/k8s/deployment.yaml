@@ -14,13 +14,13 @@ spec:
       annotations: # if we don't want use podmonitor \ servicemonitor
         prometheus.io/scrape: "true"
         prometheus.io/path: "/metrics"
-        prometheus.io/port: "80"
+        prometheus.io/port: "8080"
       labels:
         app: weather-service
     spec:
       containers:
         - name: weather-service
-          image: misha709/weather-service:latest
+          image: misha709/weather-service:1.0
           ports:
             - name: http 
               containerPort: 8080

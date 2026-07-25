@@ -1,10 +1,12 @@
 using Prometheus;
 using Serilog;
+using WeatherService.ExceptionHandlers;
 using WeatherService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
 
 builder.Host.UseSerilog((context, services, configuration) =>
 {
@@ -16,8 +18,11 @@ builder.Host.UseSerilog((context, services, configuration) =>
 });
 
 builder.Services.AddSingleton<WetherMetrics>();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddControllers();
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
