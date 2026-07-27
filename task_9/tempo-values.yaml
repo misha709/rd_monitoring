@@ -1,0 +1,27 @@
+---
+global:
+  clusterDomain: 'cluster.local'
+gateway:
+  enabled: true
+minio:
+  enabled: true
+storage:
+  trace:
+    backend: azure
+    azure:
+      container_name: tempo
+      storage_account_name: rd_account
+      storage_account_key: <KEY>
+
+traces:
+  otlp:
+    http:
+      enabled: true
+    grpc:
+      enabled: true
+distributor:
+  config:
+    log_received_spans:
+      enabled: true
+    log_discarded_spans:
+      enabled: true 

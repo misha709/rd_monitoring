@@ -1,0 +1,35 @@
+# alloy-values.yaml
+alloy:
+  configMap:
+    create: false
+    name: alloy-config
+    key: config.alloy
+configMap:
+  create: true
+  config: |
+    // Alloy config for collecting traces from apps and sending to Tempo
+
+    // Receive OTLP from applications
+    otelcol.receiver "otlp" {
+      grpc { endpoint = "0.0.0.0:4317" }
+      http { endpoint = "0.0.0.0:4318" }
+    }
+
+    // Send traces to Tempo (replace service name if needed)
+    otelcol.exporter.otlp "default" {
+      client {
+        endpoint = "tempo-distributor.tempo.svc.cluster.local:4317"
+      }
+    }
+
+
+
+    // Service pipeline: receive → export
+    otelcol.service "traces" {
+      pipelines {
+        traces {
+          receivers  = [otelcol.receiver.otlp]
+          exporters  = [otelcol.exporter.otlp]
+        }
+      }
+    }
