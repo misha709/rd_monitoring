@@ -13,8 +13,13 @@ public class WeatherController(ILogger<WeatherController> logger, WetherMetrics 
     ];
 
     [HttpGet]
-    public IActionResult Get()
+    public IActionResult Get(bool throwError = false)
     {
+        if (throwError)
+        {
+            throw new Exception("Simulated error");
+        }
+
         metrics.WeatherEndpointCalled(); // Increment the Prometheus counter for the weather endpoint
         
         var forecast = new
